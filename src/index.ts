@@ -7,6 +7,7 @@ export { default as TreeNode } from './nodes/BaseTreeNode.js'
 export { default as CustomMinimap } from './minimap/CustomMinimap.js'
 export { default as HierarchyLayouts } from './hierarchy/layout.js'
 export { scopeCompareEndpoints } from './canvas/scopeCompare.js'
+export { detachMouseDownEvent } from './canvas/mouseAttach.js'
 
 export { Canvas, Group, Node, Edge } from 'butterfly-dag'
 

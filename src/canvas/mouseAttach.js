@@ -1008,10 +1008,7 @@ export function attachMouseDownEvent() {
         _clearDraging();
     }
 
-    window.addEventListener('mousedown', mouseDownEvent);
-    window.addEventListener('mousemove', mouseMoveEvent);
-    window.addEventListener('mouseup', mouseEndEvent);
-    window.addEventListener('mouseleave', (e) => {
+    const mouseLeaveWrapper = (e) => {
         let toDom = e.toElement;
         if (!toDom) {
             return;
@@ -1020,5 +1017,27 @@ export function attachMouseDownEvent() {
         if (toDomClassName && (typeof toDomClassName === 'string') && toDomClassName.indexOf('butterfly-tooltip') === -1) {
             mouseLeaveEvent();
         }
-    });
+    };
+
+    window.addEventListener('mousedown', mouseDownEvent);
+    window.addEventListener('mousemove', mouseMoveEvent);
+    window.addEventListener('mouseup', mouseEndEvent);
+    window.addEventListener('mouseleave', mouseLeaveWrapper);
+
+    this._windowMouseListeners = [
+        ['mousedown', mouseDownEvent],
+        ['mousemove', mouseMoveEvent],
+        ['mouseup', mouseEndEvent],
+        ['mouseleave', mouseLeaveWrapper],
+    ];
+}
+
+export function detachMouseDownEvent() {
+    if (!this._windowMouseListeners) {
+        return
+    }
+    this._windowMouseListeners.forEach(([event, handler]) => {
+        window.removeEventListener(event, handler)
+    })
+    this._windowMouseListeners = []
 }
