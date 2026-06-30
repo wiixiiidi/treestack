@@ -1,5 +1,6 @@
 import { Minimap } from 'butterfly-dag'
-import { isNumber, min, max, cloneDeep, find, isNil } from 'lodash-es'
+import { min, max, cloneDeep, find, isNil } from 'lodash-es'
+import { check } from '../utils.js'
 
 const modifyCSS = (ele, cssStyle) => {
   if (!ele || !ele.style) {
@@ -9,8 +10,6 @@ const modifyCSS = (ele, cssStyle) => {
     ele.style[key] = cssStyle[key]
   })
 }
-
-const check = (v) => (isNumber(v) ? v : 0)
 
 const RATIO_OFFSET = 500
 

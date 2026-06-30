@@ -2,7 +2,6 @@ import {
     assign,
     get,
     cloneDeep,
-    isNumber,
     difference,
     differenceBy,
     filter,
@@ -13,6 +12,7 @@ import Hierarchy from '../hierarchy/layout.js'
 import { TreeCanvas, Node as BfNode } from 'butterfly-dag'
 import CustomMinimap from '../minimap/CustomMinimap.js'
 import { attachMouseDownEvent } from './mouseAttach.js'
+import { check } from '../utils.js'
 
 // 每棵树添加偏移量
 const nodesAddOffset = (nodes, offset = [0, 0]) => {
@@ -23,10 +23,6 @@ const nodesAddOffset = (nodes, offset = [0, 0]) => {
             nodesAddOffset(node.children, offset)
         }
     })
-}
-
-const check = (v) => {
-    return isNumber(v) ? v : 0;
 }
 
 const HORIZONTAL_GAP = 16
