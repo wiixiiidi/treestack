@@ -35,7 +35,7 @@
 ## 安装
 
 ```bash
-pnpm add treestack butterfly-dag @antv/hierarchy jquery lodash-es
+npm install treestack butterfly-dag @antv/hierarchy jquery lodash-es
 # butterfly-dag peer 还声明了 lodash；若打包器解析 CJS 有问题可一并安装 lodash
 ```
 
@@ -83,14 +83,14 @@ export function Demo() {
 ```bash
 git clone <repo-url> treestack
 cd treestack
-pnpm install
-pnpm storybook
+npm install
+npm run storybook
 ```
 
 ## 构建
 
 ```bash
-pnpm run build
+npm run build
 ```
 
 产物在 `dist/`（ESM + CJS + `.d.ts`）。
