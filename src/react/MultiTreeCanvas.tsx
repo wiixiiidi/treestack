@@ -43,10 +43,8 @@ export const MultiTreeCanvas = forwardRef<MultiTreeCanvasHandle, MultiTreeCanvas
       } as ConstructorParameters<typeof CustomTreeCanvas>[0])
       canvasRef.current = canvas
       return () => {
-        const c = canvas as InstanceType<typeof CustomTreeCanvas> & { destroy?: () => void }
         try {
-          c.setCustomMinimap?.(false)
-          c.destroy?.()
+          canvas.destroy()
         } catch {
           /* ignore */
         }
