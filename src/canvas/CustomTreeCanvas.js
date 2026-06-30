@@ -49,6 +49,7 @@ class CustomTreeCanvas extends TreeCanvas {
             id: '',
             top: 0
         }
+        this._addEventListener()
     }
 
     // 获取树中每层节点的最高点和最低点
@@ -161,8 +162,8 @@ class CustomTreeCanvas extends TreeCanvas {
     }
 
     _hierarchyLayout(root, type = 'compactBox') {
-        const NODE_SIZE = 16;
-        const NODE_WIDTH = 30;
+        const NODE_SIZE = 96;
+        const NODE_WIDTH = 400;
         const PEM = 5;
         Hierarchy[type](root, assign({
             direction: 'H',
@@ -710,9 +711,8 @@ class CustomTreeCanvas extends TreeCanvas {
 
     // 处理鼠标 + 快捷键操作
     _mouseEventHandler() {
-        const moveCanvas = (event) => {
+        this._moveCanvasWheel = (event) => {
             const { wheelDelta, wheelDeltaX, wheelDeltaY, shiftKey, ctrlKey, metaKey } = event
-            // Ctrl/Meta+滚轮由 setZoomConfig 处理；此处若仍 move，会与缩放后 bbox 不一致，安全边界可能把画布整体夹到视口外
             if (ctrlKey || metaKey) {
                 return
             }
@@ -725,7 +725,7 @@ class CustomTreeCanvas extends TreeCanvas {
             const safePos = this._getSafeMovePos(position)
             this.move(safePos)
         }
-        this.root.addEventListener('wheel', moveCanvas, { passive: true })
+        this.root.addEventListener('wheel', this._moveCanvasWheel, { passive: true })
     }
 
     // minmap
@@ -912,6 +912,26 @@ class CustomTreeCanvas extends TreeCanvas {
             posY = safeBottom
         }
         return [posX, posY]
+    }
+
+    destroy() {
+        if (this._windowMouseListeners) {
+            this._windowMouseListeners.forEach(([event, handler]) => {
+                window.removeEventListener(event, handler)
+            })
+            this._windowMouseListeners = []
+        }
+        if (this._moveCanvasWheel) {
+            this.root.removeEventListener('wheel', this._moveCanvasWheel)
+            this._moveCanvasWheel = null
+        }
+        if (this._zoomCb) {
+            this.root.removeEventListener('wheel', this._zoomCb)
+            this._zoomCb = null
+        }
+        if (this.minimap) {
+            this.setCustomMinimap(false)
+        }
     }
 }
 
