@@ -853,24 +853,34 @@ class CustomTreeCanvas extends TreeCanvas {
         let minX = Number.MAX_SAFE_INTEGER
         let maxX = Number.MIN_SAFE_INTEGER
 
+        // butterfly 会在 DOM 挂载测量后才回填 node.width/height，测量完成前为 undefined。
+        // 直接用会让 node.left + undefined = NaN，导致 max 值停在哨兵值、bbox 变成超大负数。
+        // 因此优先取恒定可用的 getWidth()/getHeight()。
+        const sizeOf = (node) => {
+            const w = typeof node.getWidth === 'function' ? node.getWidth() : node.width
+            const h = typeof node.getHeight === 'function' ? node.getHeight() : node.height
+            return [Number.isFinite(w) ? w : 0, Number.isFinite(h) ? h : 0]
+        }
+
         const update = (node) => {
+            const [w, h] = sizeOf(node)
             if (node.top < minY) {
                 minY = node.top
-                highestHeight = node.height
+                highestHeight = h
             }
-            const bottom = node.top + node.height
+            const bottom = node.top + h
             if (bottom > maxY) {
                 maxY = bottom
-                lowestHeight = node.height
+                lowestHeight = h
             }
             if (node.left < minX) {
                 minX = node.left
-                firstWidth = node.width
+                firstWidth = w
             }
-            const right = node.left + node.width
+            const right = node.left + w
             if (right > maxX) {
                 maxX = right
-                lastWidth = node.width
+                lastWidth = w
             }
         }
 
@@ -910,6 +920,13 @@ class CustomTreeCanvas extends TreeCanvas {
             posY = safeTop
         } else if (posY >= safeBottom) {
             posY = safeBottom
+        }
+        // 兜底：任何异常（NaN/超大值）都退回原始位置，绝不把画布甩出可视区
+        if (!Number.isFinite(posX)) {
+            posX = pos[0]
+        }
+        if (!Number.isFinite(posY)) {
+            posY = pos[1]
         }
         return [posX, posY]
     }
